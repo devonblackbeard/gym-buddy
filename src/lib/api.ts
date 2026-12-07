@@ -1,4 +1,5 @@
 import type {
+  CalendarMonth,
   Day,
   DaySummary,
   Exercise,
@@ -75,6 +76,7 @@ export const api = {
     request<RoutineWorkout>("/day", send("PUT", { date, routineWorkoutId, onlyIfEmpty: true })),
   deleteDay: (date: string) => request<void>(`/day?date=${encodeURIComponent(date)}`, send("DELETE")),
   history: () => request<DaySummary[]>("/history"),
+  calendar: (month: string) => request<CalendarMonth>(`/calendar?month=${encodeURIComponent(month)}`),
 
   routines: () => request<Routine[]>("/routines"),
   createRoutine: (name: string) => request<Routine>("/routines", send("POST", { name })),

@@ -1527,3 +1527,95 @@ p {
   background: var(--surface-2);
   color: var(--text);
 }
+
+/* ---------- calendar ---------- */
+
+.cal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sheet .cal-head .icon-btn {
+  width: 44px;
+  height: 44px;
+}
+
+.cal-title {
+  flex: 1;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-weekday {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-3);
+  padding-bottom: 4px;
+}
+
+.cal-day {
+  aspect-ratio: 1;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.15s;
+}
+
+.cal-day:active:not(:disabled) {
+  background: var(--surface-2);
+}
+
+.cal-day.is-today {
+  color: var(--accent);
+}
+
+.cal-day.is-selected {
+  background: var(--surface-3);
+}
+
+.cal-day:disabled {
+  opacity: 0.3;
+}
+
+.cal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.cal-dot.is-empty {
+  background: transparent;
+}
+
+.cal-summary {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-2);
+}
+
+.topbar-date .icon-btn + .icon-btn {
+  margin-left: -2px;
+}

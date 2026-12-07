@@ -1,5 +1,5 @@
 import type { Config } from "@netlify/functions";
-import type { Day, DaySummary, Exercise, Session, SetEntry } from "../../shared/types";
+import type { CalendarMonth, Day, DaySummary, Exercise, Session, SetEntry } from "../../shared/types";
 import { me, requireUser, signIn, signOut, signUp, withCookie } from "../lib/auth";
 import { query } from "../lib/db";
 import {
@@ -40,6 +40,7 @@ import {
 //                                          with onlyIfEmpty, 409 if the day already has a plan or sets
 //   DELETE /api/day?date=YYYY-MM-DD        clear the day: its plan and all its sets
 //   GET    /api/history                    recent workout days
+//   GET    /api/calendar?month=YYYY-MM     { month, workoutDays }: days that month with logged sets
 //
 //   GET    /api/exercises                  all exercises
 //   POST   /api/exercises                  { name }
@@ -119,6 +120,23 @@ async function deleteDay(uid: number, url: URL) {
   const date = parseDate(url.searchParams.get("date"));
   await query(`DELETE FROM workouts WHERE user_id = $1 AND performed_on = $2`, [uid, date]); // sets cascade
   return noContent();
+}
+
+/** Days in a month ("YYYY-MM") with at least one logged set, for the calendar's dots. */
+async function getCalendar(uid: number, url: URL) {
+  const month = url.searchParams.get("month") ?? "";
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new HttpError(400, "Invalid month, expected YYYY-MM");
+  const start = `${month}-01`;
+  const rows = await query<{ date: string }>(
+    `SELECT w.performed_on::text AS date
+       FROM workouts w
+      WHERE w.user_id = $1
+        AND w.performed_on >= $2::date AND w.performed_on < $2::date + interval '1 month'
+        AND EXISTS (SELECT 1 FROM sets s WHERE s.workout_id = w.id)
+      ORDER BY w.performed_on`,
+    [uid, start],
+  );
+  return json({ month, workoutDays: rows.map((r) => r.date) } satisfies CalendarMonth);
 }
 
 async function getHistory(uid: number) {
@@ -283,6 +301,9 @@ async function route(req: Request, url: URL, uid: number): Promise<Response | un
 
     case "history":
       return !rawId && method === "GET" ? getHistory(uid) : undefined;
+
+    case "calendar":
+      return !rawId && method === "GET" ? getCalendar(uid, url) : undefined;
 
     case "exercises":
       if (!rawId) {

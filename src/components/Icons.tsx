@@ -67,6 +67,12 @@ export const Layers = (p: P) => (
 export const Pencil = (p: P) => (
   <svg {...base(p)}><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z" /></svg>
 );
+export const Calendar = (p: P) => (
+  <svg {...base(p)}>
+    <rect x="3" y="4.5" width="18" height="17" rx="2.5" />
+    <path d="M8 2.5v4M16 2.5v4M3 10h18" />
+  </svg>
+);
 export const UserCircle = (p: P) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="10" />
