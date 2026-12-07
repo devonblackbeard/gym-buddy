@@ -42,10 +42,14 @@ export interface DaySummary {
   plan: string | null;
 }
 
-/** One month of the calendar: which days ("YYYY-MM-DD") have logged sets. */
+/** One month of the calendar: the days that have logged sets. */
 export interface CalendarMonth {
   month: string;
-  workoutDays: string[];
+  workoutDays: {
+    date: string;
+    /** Routine name (e.g. "Push") when the day followed a routine workout, else null. */
+    routine: string | null;
+  }[];
 }
 
 // ---- routines ----------------------------------------------------------------

@@ -29,7 +29,8 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
   const thisMonth = today.slice(0, 7);
   const [month, setMonth] = useState(selected.slice(0, 7));
   const { data, error, reload } = useLoad(() => api.calendar(month), [month]);
-  const done = new Set(data?.workoutDays ?? []);
+  // date → routine name ("" for a freestyle workout)
+  const done = new Map((data?.workoutDays ?? []).map((d) => [d.date, d.routine ?? ""]));
 
   const first = fromISO(`${month}-01`);
   const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
@@ -66,6 +67,7 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
           {cells.map((date, i) => {
             if (!date) return <span key={`blank-${i}`} />;
             const worked = done.has(date);
+            const routine = done.get(date) ?? "";
             const classes = ["cal-day"];
             if (date === today) classes.push("is-today");
             if (date === selected) classes.push("is-selected");
@@ -75,11 +77,12 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
                 className={classes.join(" ")}
                 disabled={date > today}
                 onClick={() => onPick(date)}
-                aria-label={`${fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${worked ? ", workout logged" : ""}`}
+                aria-label={`${fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${worked ? `, ${routine || "workout"} logged` : ""}`}
                 aria-current={date === selected ? "date" : undefined}
               >
                 <span>{Number(date.slice(8))}</span>
                 <i className={worked ? "cal-dot" : "cal-dot is-empty"} aria-hidden="true" />
+                <small className="cal-routine" aria-hidden="true">{routine}</small>
               </button>
             );
           })}

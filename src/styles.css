@@ -1569,13 +1569,14 @@ p {
 }
 
 .cal-day {
-  aspect-ratio: 1;
-  min-height: 44px;
+  min-width: 0;
+  height: 60px;
+  padding: 6px 2px 4px;
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 4px;
   font-size: 16px;
   font-weight: 600;
@@ -1608,6 +1609,21 @@ p {
 
 .cal-dot.is-empty {
   background: transparent;
+}
+
+.cal-routine {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text-2);
+}
+
+.cal-day.is-today .cal-routine {
+  color: var(--text-2);
 }
 
 .cal-summary {

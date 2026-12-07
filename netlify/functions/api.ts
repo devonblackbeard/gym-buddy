@@ -40,7 +40,7 @@ import {
 //                                          with onlyIfEmpty, 409 if the day already has a plan or sets
 //   DELETE /api/day?date=YYYY-MM-DD        clear the day: its plan and all its sets
 //   GET    /api/history                    recent workout days
-//   GET    /api/calendar?month=YYYY-MM     { month, workoutDays }: days that month with logged sets
+//   GET    /api/calendar?month=YYYY-MM     { month, workoutDays: [{ date, routine }] }: days with logged sets
 //
 //   GET    /api/exercises                  all exercises
 //   POST   /api/exercises                  { name }
@@ -127,16 +127,18 @@ async function getCalendar(uid: number, url: URL) {
   const month = url.searchParams.get("month") ?? "";
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new HttpError(400, "Invalid month, expected YYYY-MM");
   const start = `${month}-01`;
-  const rows = await query<{ date: string }>(
-    `SELECT w.performed_on::text AS date
+  const rows = await query<CalendarMonth["workoutDays"][number]>(
+    `SELECT w.performed_on::text AS date, r.name AS routine
        FROM workouts w
+       LEFT JOIN routine_workouts rw ON rw.id = w.routine_workout_id
+       LEFT JOIN routines r ON r.id = rw.routine_id
       WHERE w.user_id = $1
         AND w.performed_on >= $2::date AND w.performed_on < $2::date + interval '1 month'
         AND EXISTS (SELECT 1 FROM sets s WHERE s.workout_id = w.id)
       ORDER BY w.performed_on`,
     [uid, start],
   );
-  return json({ month, workoutDays: rows.map((r) => r.date) } satisfies CalendarMonth);
+  return json({ month, workoutDays: rows } satisfies CalendarMonth);
 }
 
 async function getHistory(uid: number) {
