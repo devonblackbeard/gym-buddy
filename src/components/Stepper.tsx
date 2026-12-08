@@ -1,24 +1,28 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { fmtWeight, haptic } from "../lib/format";
-import { Minus, Plus } from "./Icons";
+import { Close, Minus, Plus } from "./Icons";
 
 interface Props {
   label: string;
-  value: number;
-  onChange: (value: number) => void;
+  value: number | null;
+  onChange: (value: number | null) => void;
   step: number;
   max: number;
   integer?: boolean;
+  /** Clearing the field reports null instead of keeping the last number. */
+  optional?: boolean;
   children?: ReactNode; // rendered under the value, e.g. a unit toggle
 }
 
+const show = (value: number | null) => (value === null ? "" : fmtWeight(value));
+
 /** Big thumb-sized −/+ control with a tappable, typeable value in the middle. */
-export function Stepper({ label, value, onChange, step, max, integer, children }: Props) {
-  const [text, setText] = useState(fmtWeight(value));
+export function Stepper({ label, value, onChange, step, max, integer, optional, children }: Props) {
+  const [text, setText] = useState(show(value));
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {
-    if (!focused) setText(fmtWeight(value));
+    if (!focused) setText(show(value));
   }, [value, focused]);
 
   const clamp = (n: number) => {
@@ -28,7 +32,8 @@ export function Stepper({ label, value, onChange, step, max, integer, children }
 
   const bump = (dir: 1 | -1) => {
     // Snap to the step grid so 137 → 135 / 140 rather than 132 / 142.
-    const snapped = dir > 0 ? Math.floor(value / step) * step + step : Math.ceil(value / step) * step - step;
+    const current = value ?? 0;
+    const snapped = dir > 0 ? Math.floor(current / step) * step + step : Math.ceil(current / step) * step - step;
     onChange(clamp(snapped));
     haptic(8);
   };
@@ -43,23 +48,40 @@ export function Stepper({ label, value, onChange, step, max, integer, children }
           <Minus />
         </button>
         <div className="stepper-value">
-          <input
-            aria-label={label}
-            inputMode={integer ? "numeric" : "decimal"}
-            enterKeyHint="done"
-            value={text}
-            onFocus={(e) => {
-              setFocused(true);
-              e.target.select();
-            }}
-            onChange={(e) => {
-              setText(e.target.value);
-              const n = parse(e.target.value);
-              if (Number.isFinite(n)) onChange(clamp(n));
-            }}
-            onBlur={() => setFocused(false)}
-            onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
-          />
+          <div className={optional ? "stepper-input has-clear" : "stepper-input"}>
+            <input
+              aria-label={label}
+              inputMode={integer ? "numeric" : "decimal"}
+              enterKeyHint="done"
+              value={text}
+              onFocus={(e) => {
+                setFocused(true);
+                e.target.select();
+              }}
+              onChange={(e) => {
+                setText(e.target.value);
+                if (optional && e.target.value.trim() === "") return onChange(null);
+                const n = parse(e.target.value);
+                if (Number.isFinite(n)) onChange(clamp(n));
+              }}
+              onBlur={() => setFocused(false)}
+              onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+            />
+            {optional && value !== null && (
+              <button
+                type="button"
+                className="stepper-clear"
+                onClick={() => {
+                  setText("");
+                  onChange(null);
+                  haptic(8);
+                }}
+                aria-label={`Clear ${label}`}
+              >
+                <Close />
+              </button>
+            )}
+          </div>
           {children}
         </div>
         <button type="button" className="step-btn" onClick={() => bump(1)} aria-label={`Increase ${label}`}>

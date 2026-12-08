@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ExerciseRef, Session } from "../../shared/types";
+import type { ExerciseRef, Session, Unit } from "../../shared/types";
 import { RowSkeleton } from "../components/ExercisePicker";
 import { ChevronLeft, ChevronRight, Trash, Trophy } from "../components/Icons";
 import { api, errorMessage } from "../lib/api";
@@ -12,12 +12,14 @@ const KG_PER_LB = 0.45359237;
 
 /** Heaviest set, comparing across units, ties broken by reps. */
 function bestSet(sessions: Session[]) {
-  let best: (Session["sets"][number] & { date: string; kg: number }) | null = null;
+  let best: { weight: number; unit: Unit; reps: number; date: string; kg: number } | null = null;
   for (const session of sessions) {
     for (const set of session.sets) {
-      const kg = set.unit === "kg" ? set.weight : set.weight * KG_PER_LB;
+      const weight = set.weight;
+      if (weight === null) continue; // reps-only sets have no weight to compare
+      const kg = set.unit === "kg" ? weight : weight * KG_PER_LB;
       if (!best || kg > best.kg || (kg === best.kg && set.reps > best.reps)) {
-        best = { ...set, date: session.date, kg };
+        best = { weight, unit: set.unit, reps: set.reps, date: session.date, kg };
       }
     }
   }
@@ -117,8 +119,16 @@ export function ExerciseDetail({ exercise, onClose, onOpenDay, onDeleted }: Prop
                   <span className="session-sets">
                     {session.sets.map((s) => (
                       <span key={s.id} className="mini-chip static">
-                        {fmtWeight(s.weight)}
-                        <small>{s.unit}</small> × {s.reps}
+                        {s.weight === null ? (
+                          <>
+                            {s.reps} <small>reps</small>
+                          </>
+                        ) : (
+                          <>
+                            {fmtWeight(s.weight)}
+                            <small>{s.unit}</small> × {s.reps}
+                          </>
+                        )}
                       </span>
                     ))}
                   </span>

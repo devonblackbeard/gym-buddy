@@ -19,13 +19,13 @@ export interface SetEntry {
   exerciseId: number;
   exerciseName: string;
   reps: number;
-  weight: number;
+  weight: number | null;
   unit: Unit;
 }
 
 export interface SetInput {
   reps: number;
-  weight: number;
+  weight: number | null;
   unit: Unit;
 }
 
@@ -91,7 +91,7 @@ export interface Day {
 /** All sets of one exercise on one day. */
 export interface Session {
   date: string;
-  sets: { id: number; reps: number; weight: number; unit: Unit }[];
+  sets: { id: number; reps: number; weight: number | null; unit: Unit }[];
 }
 
 // ---- accounts ----------------------------------------------------------------

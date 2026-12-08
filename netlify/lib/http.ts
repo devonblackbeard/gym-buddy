@@ -46,7 +46,9 @@ export function parseTarget(value: unknown, max: number, label: string): number 
   return intBetween(value, 1, max, `${label} must be a whole number between 1 and ${max}`);
 }
 
-export function parseWeight(value: unknown): number {
+/** null/undefined means the set has no weight (reps only). */
+export function parseWeight(value: unknown): number | null {
+  if (value === null || value === undefined) return null;
   if (typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 5000) {
     return Math.round(value * 100) / 100;
   }

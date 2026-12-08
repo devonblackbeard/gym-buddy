@@ -820,6 +820,31 @@ p {
   caret-color: var(--accent);
 }
 
+.stepper-input {
+  position: relative;
+  width: 100%;
+}
+/* Room on both sides keeps the number centred next to the clear button. */
+.stepper-input.has-clear input {
+  padding: 0 30px;
+}
+.stepper-clear {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  color: var(--text-2);
+}
+.stepper-clear svg {
+  width: 14px;
+  height: 14px;
+}
 .stepper-unit {
   font-size: 14px;
   font-weight: 600;

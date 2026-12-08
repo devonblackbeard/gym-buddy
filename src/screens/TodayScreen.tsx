@@ -193,14 +193,22 @@ export function TodayScreen({ date, onDateChange, unit, onOpenExercise, onGoToRo
                       <button
                         className="set-row"
                         onClick={() => open({ kind: "edit", set: s, setNumber: i + 1 })}
-                        aria-label={`Edit set ${i + 1}: ${fmtWeight(s.weight)} ${s.unit} for ${s.reps} reps`}
+                        aria-label={
+                          s.weight === null
+                            ? `Edit set ${i + 1}: ${s.reps} reps`
+                            : `Edit set ${i + 1}: ${fmtWeight(s.weight)} ${s.unit} for ${s.reps} reps`
+                        }
                       >
                         <span className="set-num">{i + 1}</span>
-                        <span className="set-weight">
-                          {fmtWeight(s.weight)}
-                          <small>{s.unit}</small>
-                        </span>
-                        <span className="set-x">×</span>
+                        {s.weight !== null && (
+                          <>
+                            <span className="set-weight">
+                              {fmtWeight(s.weight)}
+                              <small>{s.unit}</small>
+                            </span>
+                            <span className="set-x">×</span>
+                          </>
+                        )}
                         <span className="set-reps">
                           {s.reps}
                           <small>reps</small>
@@ -356,7 +364,7 @@ function PlanSheet({
   return (
     <Sheet title={planLabel ?? "Freestyle"} subtitle={dayLabel(date)} onClose={onClose}>
       <button className="btn btn-danger-text btn-wide delete-day" onClick={deleteDay} disabled={busy}>
-        <Trash width={20} height={20} /> Delete this workout
+        <Trash width={20} height={20} /> Clear this workout
       </button>
       <p className="delete-day-note">
         {setCount

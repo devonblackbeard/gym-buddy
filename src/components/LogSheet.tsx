@@ -103,7 +103,8 @@ function SetForm({
   onDeleted,
 }: FormProps) {
   // Weights from sets logged in the other unit are converted, since this form only uses `unit`.
-  const [weight, setWeight] = useState(
+  // A blank weight is null: the set is saved with reps only.
+  const [weight, setWeight] = useState<number | null>(
     prefill ? convertWeight(prefill.weight, prefill.unit, unit) : defaultWeight(unit),
   );
   const [reps, setReps] = useState(prefill?.reps ?? targetReps ?? 8);
@@ -180,8 +181,16 @@ function SetForm({
                   haptic(8);
                 }}
               >
-                {fmtWeight(s.weight)}
-                <small>{s.unit}</small> × {s.reps}
+                {s.weight === null ? (
+                  <>
+                    {s.reps} <small>reps</small>
+                  </>
+                ) : (
+                  <>
+                    {fmtWeight(s.weight)}
+                    <small>{s.unit}</small> × {s.reps}
+                  </>
+                )}
               </button>
             ))}
           </div>
@@ -193,6 +202,7 @@ function SetForm({
         value={weight}
         step={weightStep(unit)}
         max={5000}
+        optional
         onChange={(v) => {
           touched.current = true;
           setWeight(v);
@@ -208,6 +218,7 @@ function SetForm({
         max={1000}
         integer
         onChange={(v) => {
+          if (v === null) return;
           touched.current = true;
           setReps(v);
         }}
