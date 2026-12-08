@@ -179,14 +179,6 @@ export function RoutineWorkoutEditor({ routineWorkoutId, onClose, onStart }: Pro
 
       {workout && (
         <div className="page-footer">
-          {todayTaken && exercises.length > 0 && (
-            <p className="footer-note">
-              {today?.plan
-                ? `Today is already ${today.plan.routineName} › ${today.plan.name}.`
-                : "You've already logged a workout today."}{" "}
-              Delete it on the Workout tab to start this one instead.
-            </p>
-          )}
           <div className="footer-actions">
             <button className="btn btn-neutral" onClick={save} disabled={busy !== null}>
               {busy === "saving" ? "Saving…" : "Save"}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ExerciseRef, SetEntry, SetInput, Unit } from "../../shared/types";
 import { api, errorMessage } from "../lib/api";
 import { agoLabel, dayLabel } from "../lib/dates";
-import { defaultWeight, fmtWeight, haptic, weightStep } from "../lib/format";
+import { convertWeight, defaultWeight, fmtWeight, haptic, weightStep } from "../lib/format";
 import { toast } from "../lib/toast";
 import { ExercisePicker } from "./ExercisePicker";
 import { Trash } from "./Icons";
@@ -26,8 +26,8 @@ export type LogTarget =
 interface Props {
   target: LogTarget;
   date: string;
+  /** The unit chosen in Profile; every set logged here uses it. */
   unit: Unit;
-  onUnitChange: (unit: Unit) => void;
   onClose: () => void;
   onSaved: (set: SetEntry) => void;
   onDeleted: (id: number) => void;
@@ -35,7 +35,7 @@ interface Props {
   setsLoggedFor: (exerciseId: number) => number;
 }
 
-export function LogSheet({ target, date, unit, onUnitChange, onClose, onSaved, onDeleted, setsLoggedFor }: Props) {
+export function LogSheet({ target, date, unit, onClose, onSaved, onDeleted, setsLoggedFor }: Props) {
   const [exercise, setExercise] = useState<ExerciseRef | null>(
     target.kind === "add"
       ? target.exercise
@@ -67,7 +67,6 @@ export function LogSheet({ target, date, unit, onUnitChange, onClose, onSaved, o
         targetReps={target.kind === "add" ? (target.targetReps ?? undefined) : undefined}
         prefill={target.kind === "add" ? target.prefill : target.kind === "edit" ? target.set : undefined}
         unit={unit}
-        onUnitChange={onUnitChange}
         onDone={(set) => {
           onSaved(set);
           onClose();
@@ -89,7 +88,6 @@ interface FormProps {
   /** Routine target, used for reps when there's no prefill. */
   targetReps?: number;
   unit: Unit;
-  onUnitChange: (unit: Unit) => void;
   onDone: (set: SetEntry) => void;
   onDeleted: (id: number) => void;
 }
@@ -100,13 +98,14 @@ function SetForm({
   editing,
   prefill,
   targetReps,
-  unit: preferredUnit,
-  onUnitChange,
+  unit,
   onDone,
   onDeleted,
 }: FormProps) {
-  const [unit, setUnit] = useState<Unit>(prefill?.unit ?? preferredUnit);
-  const [weight, setWeight] = useState(prefill?.weight ?? defaultWeight(preferredUnit));
+  // Weights from sets logged in the other unit are converted, since this form only uses `unit`.
+  const [weight, setWeight] = useState(
+    prefill ? convertWeight(prefill.weight, prefill.unit, unit) : defaultWeight(unit),
+  );
   const [reps, setReps] = useState(prefill?.reps ?? targetReps ?? 8);
   const [busy, setBusy] = useState(false);
   const [lastTime, setLastTime] = useState<{ date: string; sets: SetInput[] } | null>(null);
@@ -124,9 +123,8 @@ function SetForm({
         setLastTime(previous);
         if (!touched.current) {
           const last = previous.sets[previous.sets.length - 1];
-          setWeight(last.weight);
+          setWeight(convertWeight(last.weight, last.unit, unit));
           setReps(targetReps ?? last.reps); // the routine's rep target wins over last time's reps
-          setUnit(last.unit);
         }
       })
       .catch(() => {
@@ -135,13 +133,7 @@ function SetForm({
     return () => {
       cancelled = true;
     };
-  }, [exercise.id, date, targetReps]);
-
-  const changeUnit = (next: Unit) => {
-    touched.current = true;
-    setUnit(next);
-    onUnitChange(next);
-  };
+  }, [exercise.id, date, targetReps, unit]);
 
   const save = async () => {
     setBusy(true);
@@ -183,9 +175,8 @@ function SetForm({
                 className="mini-chip"
                 onClick={() => {
                   touched.current = true;
-                  setWeight(s.weight);
+                  setWeight(convertWeight(s.weight, s.unit, unit));
                   setReps(s.reps);
-                  setUnit(s.unit);
                   haptic(8);
                 }}
               >
@@ -207,19 +198,7 @@ function SetForm({
           setWeight(v);
         }}
       >
-        <div className="unit-toggle" role="group" aria-label="Unit">
-          {(["lb", "kg"] as const).map((u) => (
-            <button
-              key={u}
-              type="button"
-              className={u === unit ? "active" : ""}
-              aria-pressed={u === unit}
-              onClick={() => changeUnit(u)}
-            >
-              {u}
-            </button>
-          ))}
-        </div>
+        <span className="stepper-unit">{unit}</span>
       </Stepper>
 
       <Stepper

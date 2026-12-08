@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Gym Buddy is a mobile-first workout log (exercises, sets, reps, weight per day). It is meant to be used from a phone browser and installed to the home screen as a full-screen PWA. It's a Vite + React 19 + TypeScript SPA, with a single Netlify Function as the API and Netlify Database (managed Postgres via `@netlify/database`) for storage.
 
+## Working rules
+
+- Build exactly what was asked, and nothing more. Don't add extra UI, text, labels, features or behaviour. If something extra seems worth adding, suggest it in your reply instead of building it.
+
 ## Commands
 
 ```sh

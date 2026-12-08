@@ -3,14 +3,6 @@ import { api } from "../lib/api";
 import { fromISO, toISO, todayISO } from "../lib/dates";
 import { useLoad } from "../lib/hooks";
 import { ChevronLeft, ChevronRight } from "./Icons";
-import { Sheet } from "./Sheet";
-
-interface Props {
-  /** The day currently shown on the Workout tab ("YYYY-MM-DD"). */
-  selected: string;
-  onPick: (date: string) => void;
-  onClose: () => void;
-}
 
 /** "YYYY-MM" shifted by whole months. */
 function shiftMonth(month: string, by: number): string {
@@ -23,11 +15,14 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, i) =>
   new Date(2026, 0, 4 + i).toLocaleDateString(undefined, { weekday: "narrow" }),
 );
 
-/** Month calendar: a dot marks each day with a logged workout. Tap a day to open it. */
-export function CalendarSheet({ selected, onPick, onClose }: Props) {
+/**
+ * Month calendar. A dot (with the routine name under it) marks each day with a logged workout.
+ * Tap a day to open it.
+ */
+export function CalendarView({ onPick }: { onPick: (date: string) => void }) {
   const today = todayISO();
   const thisMonth = today.slice(0, 7);
-  const [month, setMonth] = useState(selected.slice(0, 7));
+  const [month, setMonth] = useState(thisMonth);
   const { data, error, reload } = useLoad(() => api.calendar(month), [month]);
   // date → routine name ("" for a freestyle workout)
   const done = new Map((data?.workoutDays ?? []).map((d) => [d.date, d.routine ?? ""]));
@@ -43,13 +38,13 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
   const count = data?.workoutDays.length ?? 0;
 
   return (
-    <Sheet title="Calendar" onClose={onClose}>
-      <div className="cal">
+    <>
+      <section className="card cal">
         <div className="cal-head">
           <button className="icon-btn" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">
             <ChevronLeft />
           </button>
-          <h3 className="cal-title" aria-live="polite">{title}</h3>
+          <h2 className="cal-title" aria-live="polite">{title}</h2>
           <button
             className="icon-btn"
             onClick={() => setMonth(shiftMonth(month, 1))}
@@ -68,17 +63,13 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
             if (!date) return <span key={`blank-${i}`} />;
             const worked = done.has(date);
             const routine = done.get(date) ?? "";
-            const classes = ["cal-day"];
-            if (date === today) classes.push("is-today");
-            if (date === selected) classes.push("is-selected");
             return (
               <button
                 key={date}
-                className={classes.join(" ")}
+                className={date === today ? "cal-day is-today" : "cal-day"}
                 disabled={date > today}
                 onClick={() => onPick(date)}
                 aria-label={`${fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}${worked ? `, ${routine || "workout"} logged` : ""}`}
-                aria-current={date === selected ? "date" : undefined}
               >
                 <span>{Number(date.slice(8))}</span>
                 <i className={worked ? "cal-dot" : "cal-dot is-empty"} aria-hidden="true" />
@@ -87,17 +78,17 @@ export function CalendarSheet({ selected, onPick, onClose }: Props) {
             );
           })}
         </div>
+      </section>
 
-        {error ? (
-          <div className="inline-error">
-            {error} <button className="link-btn" onClick={reload}>Retry</button>
-          </div>
-        ) : (
-          <p className="cal-summary">
-            {data ? `${count} workout${count === 1 ? "" : "s"} this month` : " "}
-          </p>
-        )}
-      </div>
-    </Sheet>
+      {error ? (
+        <div className="inline-error">
+          {error} <button className="link-btn" onClick={reload}>Retry</button>
+        </div>
+      ) : (
+        <p className="cal-summary">
+          {data ? `${count} workout${count === 1 ? "" : "s"} this month` : " "}
+        </p>
+      )}
+    </>
   );
 }

@@ -1,26 +1,26 @@
 import { useEffect, useState } from "react";
 import type { ExerciseRef, User } from "../shared/types";
 import { AccountContext } from "./components/Account";
-import { Clock, Dumbbell, Layers, List } from "./components/Icons";
+import { Clock, Dumbbell, Layers, UserCircle } from "./components/Icons";
 import { api, errorMessage, onSignedOut } from "./lib/api";
 import { todayISO } from "./lib/dates";
 import { useUnit } from "./lib/hooks";
 import { onToast, type ToastMessage } from "./lib/toast";
 import { AuthScreen } from "./screens/AuthScreen";
 import { ExerciseDetail } from "./screens/ExerciseDetail";
-import { ExercisesScreen } from "./screens/ExercisesScreen";
 import { HistoryScreen } from "./screens/HistoryScreen";
+import { ProfileScreen } from "./screens/ProfileScreen";
 import { RoutinesScreen } from "./screens/RoutinesScreen";
 import { RoutineWorkoutEditor } from "./screens/RoutineWorkoutEditor";
 import { TodayScreen } from "./screens/TodayScreen";
 
-type Tab = "today" | "routines" | "history" | "exercises";
+type Tab = "today" | "routines" | "history" | "profile";
 
 const TABS: { id: Tab; label: string; Icon: typeof Dumbbell }[] = [
   { id: "today", label: "Workout", Icon: Dumbbell },
   { id: "routines", label: "Routines", Icon: Layers },
   { id: "history", label: "History", Icon: Clock },
-  { id: "exercises", label: "Exercises", Icon: List },
+  { id: "profile", label: "Profile", Icon: UserCircle },
 ];
 
 type AuthState = { status: "loading" } | { status: "offline"; message: string } | { status: "ready"; user: User | null };
@@ -98,14 +98,13 @@ function SignedInApp() {
             date={date}
             onDateChange={setDate}
             unit={unit}
-            onUnitChange={setUnit}
             onOpenExercise={setDetail}
             onGoToRoutines={() => setTab("routines")}
           />
         )}
         {tab === "routines" && <RoutinesScreen onOpenWorkout={setEditingWorkoutId} />}
         {tab === "history" && <HistoryScreen onOpenDay={openDay} />}
-        {tab === "exercises" && <ExercisesScreen onOpenExercise={setDetail} />}
+        {tab === "profile" && <ProfileScreen unit={unit} onUnitChange={setUnit} />}
       </div>
 
       <nav className="tabbar" aria-label="Main">

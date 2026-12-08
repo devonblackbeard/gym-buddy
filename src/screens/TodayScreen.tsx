@@ -1,8 +1,7 @@
 import { useMemo, useRef, useState, type TouchEvent } from "react";
 import type { Day, ExerciseRef, RoutineExercise, RoutineWorkout, SetEntry, Unit } from "../../shared/types";
 import { RowSkeleton } from "../components/ExercisePicker";
-import { CalendarSheet } from "../components/CalendarSheet";
-import { Calendar, Check, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus, Trash } from "../components/Icons";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus, Trash } from "../components/Icons";
 import { LogSheet, type LogTarget } from "../components/LogSheet";
 import { RoutinePicker } from "../components/RoutinePicker";
 import { Sheet } from "../components/Sheet";
@@ -16,7 +15,6 @@ interface Props {
   date: string;
   onDateChange: (date: string) => void;
   unit: Unit;
-  onUnitChange: (unit: Unit) => void;
   onOpenExercise: (exercise: ExerciseRef) => void;
   onGoToRoutines: () => void;
 }
@@ -26,6 +24,13 @@ interface Group {
   sets: SetEntry[];
   /** Present when the exercise is part of the day's routine workout. */
   planned?: RoutineExercise;
+}
+
+/** The date shown above "Today"/"Yesterday"; other days already show the date as the title. */
+function dateEyebrow(date: string): string | null {
+  const title = dayLabel(date);
+  if (title !== "Today" && title !== "Yesterday") return null;
+  return fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 }
 
 /** Planned exercises first (in routine order, even with no sets yet), then anything else logged. */
@@ -45,12 +50,11 @@ function buildGroups(sets: SetEntry[], plan: RoutineWorkout | null): Group[] {
 const targetLabel = (p?: RoutineExercise) =>
   p && (p.targetSets || p.targetReps) ? `${p.targetSets ?? "?"} × ${p.targetReps ?? "?"}` : null;
 
-export function TodayScreen({ date, onDateChange, unit, onUnitChange, onOpenExercise, onGoToRoutines }: Props) {
+export function TodayScreen({ date, onDateChange, unit, onOpenExercise, onGoToRoutines }: Props) {
   const { data: day, setData: setDay, error, reload } = useLoad(() => api.day(date), [date]);
   const [target, setTarget] = useState<LogTarget | null>(null);
   const [sheetKey, setSheetKey] = useState(0);
   const [choosingPlan, setChoosingPlan] = useState(false);
-  const [showCalendar, setShowCalendar] = useState(false);
 
   const sets = day?.sets ?? [];
   const plan = day?.plan ?? null;
@@ -93,9 +97,7 @@ export function TodayScreen({ date, onDateChange, unit, onUnitChange, onOpenExer
           <ChevronLeft />
         </button>
         <label className="date-title">
-          <span className="eyebrow">
-            {fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" })}
-          </span>
+          {dateEyebrow(date) && <span className="eyebrow">{dateEyebrow(date)}</span>}
           <span className="title">{dayLabel(date)}</span>
           <input
             type="date"
@@ -105,9 +107,6 @@ export function TodayScreen({ date, onDateChange, unit, onUnitChange, onOpenExer
             aria-label="Pick a date"
           />
         </label>
-        <button className="icon-btn" onClick={() => setShowCalendar(true)} aria-label="Open calendar">
-          <Calendar width={20} height={20} />
-        </button>
         <button
           className="icon-btn"
           onClick={() => onDateChange(shiftDate(date, 1))}
@@ -243,7 +242,6 @@ export function TodayScreen({ date, onDateChange, unit, onUnitChange, onOpenExer
           target={target}
           date={date}
           unit={unit}
-          onUnitChange={onUnitChange}
           onClose={() => setTarget(null)}
           setsLoggedFor={(id) => groups.find((g) => g.exercise.id === id)?.sets.length ?? 0}
           onSaved={(saved) =>
@@ -252,17 +250,6 @@ export function TodayScreen({ date, onDateChange, unit, onUnitChange, onOpenExer
             )
           }
           onDeleted={(id) => updateSets((list) => list.filter((s) => s.id !== id))}
-        />
-      )}
-
-      {showCalendar && (
-        <CalendarSheet
-          selected={date}
-          onClose={() => setShowCalendar(false)}
-          onPick={(picked) => {
-            setShowCalendar(false);
-            onDateChange(picked);
-          }}
         />
       )}
 

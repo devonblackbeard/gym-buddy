@@ -1533,7 +1533,46 @@ p {
 .cal {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
+  margin-top: 8px;
+  padding: 20px 12px 24px;
+  margin-bottom: 16px;
+}
+
+/* History: List / Calendar switch in the top bar */
+.view-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.view-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-2);
+}
+
+.view-toggle button.active {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+.profile-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 28px 20px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  text-align: center;
 }
 
 .cal-head {
@@ -1542,9 +1581,8 @@ p {
   gap: 8px;
 }
 
-.sheet .cal-head .icon-btn {
-  width: 44px;
-  height: 44px;
+.cal-head .icon-btn {
+  background: var(--surface-2);
 }
 
 .cal-title {
@@ -1632,6 +1670,25 @@ p {
   color: var(--text-2);
 }
 
-.topbar-date .icon-btn + .icon-btn {
-  margin-left: -2px;
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+}
+
+.setting-label {
+  font-weight: 600;
+}
+
+.setting-row .unit-toggle {
+  background: var(--surface-2);
+}
+
+.setting-row .unit-toggle button {
+  min-width: 56px;
+  height: 34px;
+  font-size: 15px;
 }
