@@ -756,7 +756,8 @@ p {
 .stepper {
   background: var(--surface-2);
   border-radius: var(--radius);
-  padding: 10px 10px 12px;
+  /* The bottom includes room for the unit label, which hangs below the row. */
+  padding: 10px 10px 44px;
 }
 
 .stepper-label {
@@ -800,10 +801,15 @@ p {
 .stepper-value {
   flex: 1;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
+  position: relative;
+}
+/* Out of the flow, so the row centres the number (not number + unit) with the − / + buttons. */
+.stepper-value > .stepper-unit {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  text-align: center;
 }
 
 .stepper-value input {
@@ -827,8 +833,7 @@ p {
 /*
  * The clear button sits ~30px right of the centred number. Its font matches the
  * input, so `ch` is one digit wide and --chars (the number's length) gives the
- * number's width. Vertically it lines up with the − / + buttons: 17px is half
- * of the 4px gap plus the 30px unit label below the input.
+ * number's width. Vertically it is centred on the number, like the − / + buttons.
  */
 .stepper-clear {
   position: absolute;
@@ -836,7 +841,7 @@ p {
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   left: min(calc(50% + var(--chars) * 0.5ch + 30px), calc(100% - 28px));
-  top: calc(50% + 17px);
+  top: 50%;
   transform: translateY(-50%);
   width: 28px;
   height: 28px;

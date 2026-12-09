@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { fmtWeight, haptic } from "../lib/format";
 import { Close, Minus, Plus } from "./Icons";
 
@@ -20,6 +20,7 @@ const show = (value: number | null) => (value === null ? "" : fmtWeight(value));
 export function Stepper({ label, value, onChange, step, max, integer, optional, children }: Props) {
   const [text, setText] = useState(show(value));
   const [focused, setFocused] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!focused) setText(show(value));
@@ -50,6 +51,7 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
         <div className="stepper-value">
           <div className="stepper-input">
             <input
+              ref={inputRef}
               aria-label={label}
               inputMode={integer ? "numeric" : "decimal"}
               enterKeyHint="done"
@@ -73,10 +75,14 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
                 className="stepper-clear"
                 // Its CSS places it just past the right edge of the typed number.
                 style={{ "--chars": text.length } as CSSProperties}
+                // Keep focus where it is on press, then put the cursor in the empty field so a new number
+                // can be typed straight away. Focusing inside the tap is what lets phones open the keyboard.
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   setText("");
                   onChange(null);
                   haptic(8);
+                  inputRef.current?.focus();
                 }}
                 aria-label={`Clear ${label}`}
               >
