@@ -107,7 +107,8 @@ function SetForm({
   const [weight, setWeight] = useState<number | null>(
     prefill ? convertWeight(prefill.weight, prefill.unit, unit) : defaultWeight(unit),
   );
-  const [reps, setReps] = useState(prefill?.reps ?? targetReps ?? 8);
+  // A blank reps field is null; the set can't be saved until it has reps.
+  const [reps, setReps] = useState<number | null>(prefill?.reps ?? targetReps ?? 8);
   const [busy, setBusy] = useState(false);
   const [lastTime, setLastTime] = useState<{ date: string; sets: SetInput[] } | null>(null);
   const touched = useRef(prefill !== undefined);
@@ -137,6 +138,7 @@ function SetForm({
   }, [exercise.id, date, targetReps, unit]);
 
   const save = async () => {
+    if (reps === null) return;
     setBusy(true);
     try {
       const input = { reps, weight, unit };
@@ -217,8 +219,8 @@ function SetForm({
         step={1}
         max={1000}
         integer
+        optional
         onChange={(v) => {
-          if (v === null) return;
           touched.current = true;
           setReps(v);
         }}
@@ -232,7 +234,7 @@ function SetForm({
             <Trash />
           </button>
         )}
-        <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy}>
+        <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy || reps === null}>
           {busy ? "Saving…" : editing ? "Save changes" : "Log set"}
         </button>
       </div>

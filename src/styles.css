@@ -824,14 +824,19 @@ p {
   position: relative;
   width: 100%;
 }
-/* Room on both sides keeps the number centred next to the clear button. */
-.stepper-input.has-clear input {
-  padding: 0 30px;
-}
+/*
+ * The clear button sits ~30px right of the centred number. Its font matches the
+ * input, so `ch` is one digit wide and --chars (the number's length) gives the
+ * number's width. Vertically it lines up with the − / + buttons: 17px is half
+ * of the 4px gap plus the 30px unit label below the input.
+ */
 .stepper-clear {
   position: absolute;
-  right: 0;
-  top: 50%;
+  font-size: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  left: min(calc(50% + var(--chars) * 0.5ch + 30px), calc(100% - 28px));
+  top: calc(50% + 17px);
   transform: translateY(-50%);
   width: 28px;
   height: 28px;

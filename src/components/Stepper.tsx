@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { fmtWeight, haptic } from "../lib/format";
 import { Close, Minus, Plus } from "./Icons";
 
@@ -48,7 +48,7 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
           <Minus />
         </button>
         <div className="stepper-value">
-          <div className={optional ? "stepper-input has-clear" : "stepper-input"}>
+          <div className="stepper-input">
             <input
               aria-label={label}
               inputMode={integer ? "numeric" : "decimal"}
@@ -71,6 +71,8 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
               <button
                 type="button"
                 className="stepper-clear"
+                // Its CSS places it just past the right edge of the typed number.
+                style={{ "--chars": text.length } as CSSProperties}
                 onClick={() => {
                   setText("");
                   onChange(null);
