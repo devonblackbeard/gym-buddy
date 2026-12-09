@@ -1555,6 +1555,13 @@ p {
 
 /* ---------- calendar ---------- */
 
+/* Still scrolls on short screens, just without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
 .cal {
   display: flex;
   flex-direction: column;

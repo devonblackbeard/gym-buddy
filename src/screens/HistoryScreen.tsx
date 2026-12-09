@@ -48,7 +48,7 @@ export function HistoryScreen({ onOpenDay }: { onOpenDay: (date: string) => void
           </button>
         </div>
       </header>
-      <main className="screen">
+      <main className={view === "calendar" ? "screen no-scrollbar" : "screen"}>
         {view === "list" ? <HistoryList onOpenDay={onOpenDay} /> : <CalendarView onPick={onOpenDay} />}
       </main>
     </>
