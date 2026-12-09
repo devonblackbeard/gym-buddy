@@ -49,7 +49,7 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
           <Minus />
         </button>
         <div className="stepper-value">
-          <div className="stepper-input">
+          <div className={text.length >= 5 ? "stepper-input is-long" : "stepper-input"}>
             <input
               ref={inputRef}
               aria-label={label}

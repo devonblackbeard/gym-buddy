@@ -38,7 +38,7 @@ function intBetween(value: unknown, min: number, max: number, message: string): 
 }
 
 export const parseReps = (value: unknown) =>
-  intBetween(value, 0, 1000, "Reps must be a whole number between 0 and 1000");
+  intBetween(value, 0, 40000, "Reps must be a whole number between 0 and 40000");
 
 /** Optional target: null/undefined means "no target". */
 export function parseTarget(value: unknown, max: number, label: string): number | null {

@@ -217,7 +217,7 @@ function SetForm({
         label="Reps"
         value={reps}
         step={1}
-        max={1000}
+        max={90000}
         integer
         optional
         onChange={(v) => {

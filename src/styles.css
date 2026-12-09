@@ -829,6 +829,17 @@ p {
 .stepper-input {
   position: relative;
   width: 100%;
+  display: flex;
+  align-items: center;
+  /* Holds the height of a 44px line, so a smaller long number doesn't shift the unit label. */
+  font-size: 44px;
+  font-weight: 800;
+  min-height: 1lh;
+}
+/* 5+ characters (e.g. a step count of 40000) shrink so the × still fits beside them. */
+.stepper-input.is-long input,
+.stepper-input.is-long .stepper-clear {
+  font-size: 34px;
 }
 /*
  * The clear button sits ~30px right of the centred number. Its font matches the
