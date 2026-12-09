@@ -292,7 +292,6 @@ function StartPanel({
     <div className="start-panel">
       <div className="start-head">
         <h2>{isToday ? "What are you training today?" : "Nothing logged on this day"}</h2>
-        <p>{isToday ? "Pick a workout from your routines, or freestyle it." : "Pick what you did to log it."}</p>
       </div>
       {error && (
         <div className="inline-error">
