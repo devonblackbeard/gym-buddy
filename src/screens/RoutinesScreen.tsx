@@ -7,8 +7,6 @@ import { NameSheet } from "../components/NameSheet";
 import { api } from "../lib/api";
 import { useLoad } from "../lib/hooks";
 
-const ROUTINE_SUGGESTIONS = ["Push", "Pull", "Legs", "Upper", "Lower", "Full Body"];
-const WORKOUT_SUGGESTIONS = ["Alpha", "Beta", "Heavy", "Light", "A", "B"];
 
 type SheetState =
   | { kind: "new-routine" }
@@ -18,9 +16,6 @@ type SheetState =
 export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorkoutId: number) => void }) {
   const { data: routines, setData: setRoutines, error, reload } = useLoad(api.routines, []);
   const [sheet, setSheet] = useState<SheetState | null>(null);
-
-  const taken = (names: string[], suggestions: string[]) =>
-    suggestions.filter((s) => !names.some((n) => n.toLowerCase() === s.toLowerCase()));
 
   return (
     <>
@@ -71,7 +66,7 @@ export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorko
               ))}
             </ul>
             <button className="add-set" onClick={() => setSheet({ kind: "new-workout", routine })}>
-              <Plus width={18} height={18} /> Add workout
+              <Plus width={18} height={18} /> Workout
             </button>
           </section>
         ))}
@@ -87,9 +82,8 @@ export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorko
         <NameSheet
           title="New routine"
           label="Routine name"
-          placeholder="e.g. Push"
+          placeholder="e.g. Leg day"
           submitLabel="Create routine"
-          suggestions={taken(routines?.map((r) => r.name) ?? [], ROUTINE_SUGGESTIONS)}
           onClose={() => setSheet(null)}
           onSubmit={async (name) => {
             const routine = await api.createRoutine(name);
@@ -128,9 +122,7 @@ export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorko
           title="New workout"
           subtitle={sheet.routine.name}
           label="Workout name"
-          placeholder="e.g. Alpha"
           submitLabel="Create & add exercises"
-          suggestions={taken(sheet.routine.workouts.map((w) => w.name), WORKOUT_SUGGESTIONS)}
           onClose={() => setSheet(null)}
           onSubmit={async (name) => {
             const workout = await api.createRoutineWorkout(sheet.routine.id, name);
