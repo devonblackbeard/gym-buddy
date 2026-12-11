@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { api } from "../lib/api";
 import { fromISO, toISO, todayISO } from "../lib/dates";
 import { useLoad } from "../lib/hooks";
@@ -39,7 +39,7 @@ export function CalendarView({ onPick }: { onPick: (date: string) => void }) {
 
   return (
     <>
-      <section className="card cal">
+      <section className="card cal" style={{ "--weeks": Math.ceil(cells.length / 7) } as CSSProperties}>
         <div className="cal-head">
           <button className="icon-btn" onClick={() => setMonth(shiftMonth(month, -1))} aria-label="Previous month">
             <ChevronLeft />

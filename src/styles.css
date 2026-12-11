@@ -1618,13 +1618,28 @@ p {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+/*
+ * Calendar view: the screen becomes a column that fits above the dock, and the day rows shrink
+ * (60px down to 40px) to fit short windows. Only below that does the screen scroll.
+ */
+.screen.cal-screen {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+}
 .cal {
+  flex: 0 1 auto;
+  overflow: visible;
+  /*
+   * Smallest the card may get: padding, month header and gap, weekday row, and --weeks rows at 40px
+   * (+4px gap). Without this the browser treats the full 60px rows as the minimum and never shrinks them.
+   */
+  min-height: calc(20px + 44px + 16px + 22px + var(--weeks) * 44px + 24px);
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 8px;
   padding: 20px 12px 24px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 /* History: List / Calendar switch in the top bar */
@@ -1681,30 +1696,38 @@ p {
 }
 
 .cal-grid {
+  flex: 1 1 auto;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
+  grid-template-rows: 22px; /* weekday letters */
+  grid-auto-rows: minmax(40px, 60px);
   gap: 4px;
+  min-height: 0; /* shrinks with the card; rows stop at 40px */
 }
 
 .cal-weekday {
+  align-self: center;
   text-align: center;
   font-size: 12px;
   font-weight: 700;
   color: var(--text-3);
-  padding-bottom: 4px;
 }
 
 .cal-day {
   min-width: 0;
-  height: 60px;
-  padding: 6px 2px 4px;
+  min-height: 0;
+  overflow: hidden;
+  /* Lets the routine name hide (below) when the row is too short to fit it. */
+  container-type: size;
+  padding: 4px 2px 2px;
   border-radius: var(--radius-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
+  justify-content: center;
+  gap: 2px;
   font-size: 16px;
+  line-height: 1.1;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   transition: background 0.15s;
@@ -1750,6 +1773,12 @@ p {
 
 .cal-day.is-today .cal-routine {
   color: var(--text-2);
+}
+/* Number, dot and name need about 39px inside the cell (45px with padding); on a shorter row show just the number and dot. */
+@container (max-height: 38px) {
+  .cal-routine {
+    display: none;
+  }
 }
 
 .cal-summary {
