@@ -1,17 +1,20 @@
 import { useContext, useState } from "react";
 import type { Unit } from "../../shared/types";
 import { AccountContext } from "../components/Account";
-import { UserCircle } from "../components/Icons";
+import { ChevronLeft, UserCircle } from "../components/Icons";
 import { api, errorMessage } from "../lib/api";
+import { useBackToClose } from "../lib/hooks";
 import { toast } from "../lib/toast";
 
 interface Props {
   unit: Unit;
   onUnitChange: (unit: Unit) => void;
+  onClose: () => void;
 }
 
-/** Profile tab: who's signed in, the weight unit used for logging, and signing out. */
-export function ProfileScreen({ unit, onUnitChange }: Props) {
+/** Profile page, opened from the app bar: who's signed in, the weight unit used for logging, and signing out. */
+export function ProfileScreen({ unit, onUnitChange, onClose }: Props) {
+  useBackToClose(onClose);
   const account = useContext(AccountContext);
   const [busy, setBusy] = useState(false);
   if (!account) return null;
@@ -28,9 +31,13 @@ export function ProfileScreen({ unit, onUnitChange }: Props) {
   };
 
   return (
-    <>
-      <header className="topbar">
-        <h1 className="title">Profile</h1>
+    <div className="page" role="dialog" aria-label="Profile">
+      <header className="topbar topbar-nav">
+        <button className="icon-btn" onClick={onClose} aria-label="Back">
+          <ChevronLeft />
+        </button>
+        <h1 className="title title-sm">Profile</h1>
+        <span className="icon-btn-spacer" />
       </header>
       <main className="screen">
         <section className="card profile-card">
@@ -54,6 +61,6 @@ export function ProfileScreen({ unit, onUnitChange }: Props) {
           {busy ? "Signing out…" : "Sign out"}
         </button>
       </main>
-    </>
+    </div>
   );
 }

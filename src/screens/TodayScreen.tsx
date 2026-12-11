@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState, type TouchEvent } from "react";
 import type { Day, ExerciseRef, RoutineExercise, RoutineWorkout, SetEntry, Unit } from "../../shared/types";
+import { AppBar } from "../components/AppBar";
 import { RowSkeleton } from "../components/ExercisePicker";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Layers, Plus, Trash } from "../components/Icons";
 import { LogSheet, type LogTarget } from "../components/LogSheet";
@@ -26,10 +27,9 @@ interface Group {
   planned?: RoutineExercise;
 }
 
-/** The date shown above "Today"/"Yesterday"; other days already show the date as the title. */
+/** The date shown above "Today"; other days already show the date as the title. */
 function dateEyebrow(date: string): string | null {
-  const title = dayLabel(date);
-  if (title !== "Today" && title !== "Yesterday") return null;
+  if (date !== todayISO()) return null;
   return fromISO(date).toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
 }
 
@@ -92,6 +92,7 @@ export function TodayScreen({ date, onDateChange, unit, onOpenExercise, onGoToRo
 
   return (
     <>
+      <AppBar title="Workout" />
       <header className="topbar topbar-date">
         <button className="icon-btn" onClick={() => onDateChange(shiftDate(date, -1))} aria-label="Previous day">
           <ChevronLeft />

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import type { ExerciseRef, User } from "../shared/types";
 import { AccountContext } from "./components/Account";
-import { Clock, Dumbbell, Layers, UserCircle } from "./components/Icons";
+import { OpenProfileContext } from "./components/AppBar";
+import { Clock, Dumbbell, Layers } from "./components/Icons";
 import { api, errorMessage, onSignedOut } from "./lib/api";
 import { todayISO } from "./lib/dates";
 import { useUnit } from "./lib/hooks";
@@ -14,13 +15,12 @@ import { RoutinesScreen } from "./screens/RoutinesScreen";
 import { RoutineWorkoutEditor } from "./screens/RoutineWorkoutEditor";
 import { TodayScreen } from "./screens/TodayScreen";
 
-type Tab = "today" | "routines" | "history" | "profile";
+type Tab = "today" | "routines" | "history";
 
 const TABS: { id: Tab; label: string; Icon: typeof Dumbbell }[] = [
   { id: "today", label: "Workout", Icon: Dumbbell },
   { id: "routines", label: "Routines", Icon: Layers },
   { id: "history", label: "History", Icon: Clock },
-  { id: "profile", label: "Profile", Icon: UserCircle },
 ];
 
 type AuthState = { status: "loading" } | { status: "offline"; message: string } | { status: "ready"; user: User | null };
@@ -76,6 +76,7 @@ function SignedInApp() {
   const [unit, setUnit] = useUnit();
   const [detail, setDetail] = useState<ExerciseRef | null>(null);
   const [editingWorkoutId, setEditingWorkoutId] = useState<number | null>(null);
+  const [profileOpen, setProfileOpen] = useState(false);
   const [refresh, setRefresh] = useState(0);
 
   const openDay = (d: string) => {
@@ -91,7 +92,7 @@ function SignedInApp() {
   };
 
   return (
-    <>
+    <OpenProfileContext.Provider value={() => setProfileOpen(true)}>
       <div className="view" key={`${tab}-${refresh}`}>
         {tab === "today" && (
           <TodayScreen
@@ -104,7 +105,6 @@ function SignedInApp() {
         )}
         {tab === "routines" && <RoutinesScreen onOpenWorkout={setEditingWorkoutId} />}
         {tab === "history" && <HistoryScreen onOpenDay={openDay} />}
-        {tab === "profile" && <ProfileScreen unit={unit} onUnitChange={setUnit} />}
       </div>
 
       <nav className="tabbar" aria-label="Main">
@@ -152,7 +152,9 @@ function SignedInApp() {
           }}
         />
       )}
-    </>
+
+      {profileOpen && <ProfileScreen unit={unit} onUnitChange={setUnit} onClose={() => setProfileOpen(false)} />}
+    </OpenProfileContext.Provider>
   );
 }
 

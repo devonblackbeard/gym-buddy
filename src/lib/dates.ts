@@ -19,11 +19,9 @@ export function shiftDate(s: string, days: number): string {
   return toISO(d);
 }
 
-/** "Today", "Yesterday", or e.g. "Mon, Nov 17". */
+/** "Today", or e.g. "Mon, Nov 17". */
 export function dayLabel(s: string): string {
-  const today = todayISO();
-  if (s === today) return "Today";
-  if (s === shiftDate(today, -1)) return "Yesterday";
+  if (s === todayISO()) return "Today";
   const d = fromISO(s);
   return d.toLocaleDateString(undefined, {
     weekday: "short",

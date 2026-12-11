@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { DaySummary } from "../../shared/types";
+import { AppBar } from "../components/AppBar";
 import { CalendarView } from "../components/CalendarView";
 import { RowSkeleton } from "../components/ExercisePicker";
 import { Calendar, ChevronRight, Clock, List } from "../components/Icons";
@@ -33,9 +34,9 @@ export function HistoryScreen({ onOpenDay }: { onOpenDay: (date: string) => void
 
   return (
     <>
-      <header className="topbar">
-        <h1 className="title">History</h1>
-        <div className="view-toggle topbar-end" role="group" aria-label="History view">
+      <AppBar title="History" />
+      <div className="topbar topbar-center">
+        <div className="view-toggle" role="group" aria-label="History view">
           <button className={view === "list" ? "active" : ""} onClick={() => choose("list")} aria-pressed={view === "list"}>
             <List width={18} height={18} /> List
           </button>
@@ -47,7 +48,7 @@ export function HistoryScreen({ onOpenDay }: { onOpenDay: (date: string) => void
             <Calendar width={18} height={18} /> Calendar
           </button>
         </div>
-      </header>
+      </div>
       <main className={view === "calendar" ? "screen no-scrollbar" : "screen"}>
         {view === "list" ? <HistoryList onOpenDay={onOpenDay} /> : <CalendarView onPick={onOpenDay} />}
       </main>

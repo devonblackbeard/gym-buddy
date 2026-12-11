@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Routine } from "../../shared/types";
+import { AppBar } from "../components/AppBar";
 import { RowSkeleton } from "../components/ExercisePicker";
 import { ChevronRight, Layers, Pencil, Plus } from "../components/Icons";
 import { NameSheet } from "../components/NameSheet";
@@ -23,9 +24,7 @@ export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorko
 
   return (
     <>
-      <header className="topbar">
-        <h1 className="title">Routines</h1>
-      </header>
+      <AppBar title="Routines" />
 
       <main className="screen">
         {error && (

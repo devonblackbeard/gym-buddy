@@ -100,6 +100,45 @@ p {
   position: relative;
 }
 
+/* ---------- app bar ---------- */
+
+/* Bar on every tab: centred title, profile button on the right (an empty column on the left balances it). */
+.app-bar {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--safe-top) + 60px);
+  padding: var(--safe-top) 8px 0;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.app-bar-title {
+  grid-column: 2;
+  min-width: 0;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.app-bar .icon-btn {
+  background: transparent;
+}
+/*
+ * The same 20px gap below the app bar line on every tab, whether a screen starts with its own row
+ * (the Workout date, the History view toggle) or goes straight into its content (Routines).
+ */
+.app-bar + .topbar,
+.app-bar + .screen {
+  padding-top: 20px;
+}
+.topbar-center {
+  justify-content: center;
+}
+
 /* ---------- top bar ---------- */
 
 .topbar {
@@ -395,7 +434,7 @@ p {
   bottom: 0;
   z-index: 10;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   height: calc(var(--tabbar-h) + var(--safe-bottom));
   padding-bottom: var(--safe-bottom);
   background: rgba(13, 14, 17, 0.88);
@@ -1522,10 +1561,6 @@ p {
 .field-hint {
   font-size: 13px;
   color: var(--text-3);
-}
-
-.topbar-end {
-  margin-left: auto;
 }
 
 .account-email {
