@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { errorMessage } from "../lib/api";
 import { toast } from "../lib/toast";
+import { Trash } from "./Icons";
 import { Sheet } from "./Sheet";
 
 interface Props {
@@ -13,7 +14,7 @@ interface Props {
   suggestions?: string[];
   onSubmit: (name: string) => Promise<void>;
   onClose: () => void;
-  /** Shows a destructive button under the form, e.g. "Delete routine". */
+  /** Name of the trash button shown left of the submit button, e.g. "Delete routine". */
   deleteLabel?: string;
   /** Resolve to false to keep the sheet open (e.g. the user cancelled a confirm). */
   onDelete?: () => Promise<boolean>;
@@ -81,28 +82,33 @@ export function NameSheet({
             ))}
           </div>
         )}
-        <button type="submit" className="btn btn-primary btn-wide" disabled={!trimmed || busy || trimmed === initial}>
-          {busy ? "Saving…" : submitLabel}
-        </button>
-        {onDelete && (
-          <button
-            type="button"
-            className="btn btn-danger-text btn-wide"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                if (await onDelete()) onClose();
-                else setBusy(false);
-              } catch (e) {
-                toast(errorMessage(e));
-                setBusy(false);
-              }
-            }}
-          >
-            {deleteLabel ?? "Delete"}
+        {/* Same layout as the set editor: trash on the left, the main button filling the rest */}
+        <div className="form-actions">
+          {onDelete && (
+            <button
+              type="button"
+              className="btn btn-danger-ghost"
+              disabled={busy}
+              aria-label={deleteLabel ?? "Delete"}
+              title={deleteLabel ?? "Delete"}
+              onClick={async () => {
+                setBusy(true);
+                try {
+                  if (await onDelete()) onClose();
+                  else setBusy(false);
+                } catch (e) {
+                  toast(errorMessage(e));
+                  setBusy(false);
+                }
+              }}
+            >
+              <Trash />
+            </button>
+          )}
+          <button type="submit" className="btn btn-primary btn-block" disabled={!trimmed || busy || trimmed === initial}>
+            {busy ? "Saving…" : submitLabel}
           </button>
-        )}
+        </div>
       </form>
     </Sheet>
   );

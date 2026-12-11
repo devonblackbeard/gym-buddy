@@ -66,7 +66,7 @@ export function RoutinesScreen({ onOpenWorkout }: { onOpenWorkout: (routineWorko
               ))}
             </ul>
             <button className="add-set" onClick={() => setSheet({ kind: "new-workout", routine })}>
-              <Plus width={18} height={18} /> Workout
+              <Plus width={18} height={18} /> Add Workout
             </button>
           </section>
         ))}
