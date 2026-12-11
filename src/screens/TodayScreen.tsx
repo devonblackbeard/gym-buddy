@@ -364,7 +364,7 @@ function PlanSheet({
   return (
     <Sheet title={planLabel ?? "Freestyle"} subtitle={dayLabel(date)} onClose={onClose}>
       <button className="btn btn-danger-text btn-wide delete-day" onClick={deleteDay} disabled={busy}>
-        <Trash width={20} height={20} /> Clear this workout
+        <Trash width={20} height={20} /> Clear
       </button>
       <p className="delete-day-note">
         {setCount

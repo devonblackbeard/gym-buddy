@@ -3,7 +3,7 @@ import type { ExerciseRef, Session, Unit } from "../../shared/types";
 import { RowSkeleton } from "../components/ExercisePicker";
 import { ChevronLeft, ChevronRight, Trash, Trophy } from "../components/Icons";
 import { api, errorMessage } from "../lib/api";
-import { agoLabel, dayLabel } from "../lib/dates";
+import { agoLabel, dayLabel, todayISO } from "../lib/dates";
 import { fmtWeight } from "../lib/format";
 import { useBackToClose, useLoad } from "../lib/hooks";
 import { toast } from "../lib/toast";
@@ -28,32 +28,36 @@ function bestSet(sessions: Session[]) {
 
 interface Props {
   exercise: ExerciseRef;
+  /** The Workout day this page was opened from; Remove takes the exercise off that day only. */
+  date: string;
   onClose: () => void;
   onOpenDay: (date: string) => void;
-  onDeleted: () => void;
+  onRemoved: () => void;
 }
 
 /** Full-screen page pushed over the tabs: progress for one exercise. */
-export function ExerciseDetail({ exercise, onClose, onOpenDay, onDeleted }: Props) {
+export function ExerciseDetail({ exercise, date, onClose, onOpenDay, onRemoved }: Props) {
   useBackToClose(onClose);
   const { data: sessions, error, reload } = useLoad(() => api.sessions(exercise.id), [exercise.id]);
-  const [deleting, setDeleting] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const best = sessions ? bestSet(sessions) : null;
   const totalSets = sessions?.reduce((n, s) => n + s.sets.length, 0) ?? 0;
 
+  // Takes the exercise off this day only (its sets that day go, and the day becomes freestyle).
+  // The exercise stays in its routine; that's edited on the Routines tab.
   const remove = async () => {
-    const warning = totalSets
-      ? `Delete ${exercise.name} and all ${totalSets} logged sets? This can't be undone.`
-      : `Delete ${exercise.name}?`;
-    if (!confirm(warning)) return;
-    setDeleting(true);
+    const daySets = sessions?.find((s) => s.date === date)?.sets.length ?? 0;
+    const when = date === todayISO() ? "from today" : `from ${dayLabel(date)}`;
+    const setsNote = daySets ? ` Its ${daySets} set${daySets === 1 ? "" : "s"} ${when} will be deleted.` : "";
+    if (!confirm(`Remove ${exercise.name}?${setsNote}`)) return;
+    setRemoving(true);
     try {
-      await api.deleteExercise(exercise.id);
-      onDeleted();
+      await api.removeExerciseFromDay(exercise.id, date);
+      onRemoved();
     } catch (e) {
       toast(errorMessage(e));
-      setDeleting(false);
+      setRemoving(false);
     }
   };
 
@@ -64,7 +68,13 @@ export function ExerciseDetail({ exercise, onClose, onOpenDay, onDeleted }: Prop
           <ChevronLeft />
         </button>
         <h1 className="title title-sm">{exercise.name}</h1>
-        <button className="icon-btn danger" onClick={remove} disabled={deleting} aria-label="Delete exercise">
+        <button
+          className="icon-btn danger"
+          onClick={remove}
+          disabled={removing}
+          aria-label={`Remove ${exercise.name}`}
+          title={`Remove ${exercise.name}`}
+        >
           <Trash />
         </button>
       </header>

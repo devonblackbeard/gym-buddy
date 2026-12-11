@@ -92,6 +92,9 @@ export const api = {
   exercises: () => request<Exercise[]>("/exercises"),
   createExercise: (name: string) => request<Exercise>("/exercises", send("POST", { name })),
   deleteExercise: (id: number) => request<void>(`/exercises/${id}`, send("DELETE")),
+  /** Remove an exercise from one day only: its sets that day go, and the day becomes freestyle. */
+  removeExerciseFromDay: (id: number, date: string) =>
+    request<void>(`/exercises/${id}/day?date=${encodeURIComponent(date)}`, send("DELETE")),
   sessions: (exerciseId: number) => request<Session[]>(`/exercises/${exerciseId}/sessions`),
   addSet: (input: NewSetInput) => request<SetEntry>("/sets", send("POST", input)),
   updateSet: (id: number, input: SetInput) => request<SetEntry>(`/sets/${id}`, send("PATCH", input)),

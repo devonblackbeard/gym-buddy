@@ -45,6 +45,8 @@ import {
 //   GET    /api/exercises                  all exercises
 //   POST   /api/exercises                  { name }
 //   DELETE /api/exercises/:id              removes the exercise and its sets
+//   DELETE /api/exercises/:id/day?date=YYYY-MM-DD  removes it from one day: its sets that day, and the day
+//                                          becomes freestyle (the routine itself is unchanged)
 //   GET    /api/exercises/:id/sessions     past sessions for one exercise
 //
 //   POST   /api/sets                       { date, exerciseId, reps, weight, unit }
@@ -203,6 +205,25 @@ async function deleteExercise(uid: number, id: number) {
   return noContent();
 }
 
+/**
+ * Remove an exercise from one day: deletes its sets on that day and makes the day freestyle (no plan).
+ * The routine, the exercise and its other days are untouched. One statement, so it's all-or-nothing.
+ * Idempotent; the workouts join keeps it to the user's own day, so a foreign exercise id matches nothing.
+ */
+async function removeExerciseFromDay(uid: number, id: number, url: URL) {
+  const date = parseDate(url.searchParams.get("date"));
+  await query(
+    `WITH w AS (
+       UPDATE workouts SET routine_workout_id = NULL
+        WHERE user_id = $1 AND performed_on = $2
+       RETURNING id
+     )
+     DELETE FROM sets s USING w WHERE s.workout_id = w.id AND s.exercise_id = $3`,
+    [uid, date, id],
+  );
+  return noContent();
+}
+
 async function exerciseSessions(uid: number, id: number) {
   const rows = await query<{ date: string } & Session["sets"][number]>(
     `SELECT w.performed_on::text AS date, s.id, s.reps, s.weight::float8 AS weight, s.unit
@@ -313,6 +334,7 @@ async function route(req: Request, url: URL, uid: number): Promise<Response | un
         if (method === "POST") return createExercise(uid, req);
       } else {
         if (!sub && method === "DELETE") return deleteExercise(uid, id());
+        if (sub === "day" && method === "DELETE") return removeExerciseFromDay(uid, id(), url);
         if (sub === "sessions" && method === "GET") return exerciseSessions(uid, id());
       }
       return undefined;

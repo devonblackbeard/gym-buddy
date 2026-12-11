@@ -144,11 +144,12 @@ function SignedInApp() {
         <ExerciseDetail
           key={detail.id}
           exercise={detail}
+          date={date}
           onClose={() => setDetail(null)}
           onOpenDay={openDay}
-          onDeleted={() => {
+          onRemoved={() => {
             setDetail(null);
-            setRefresh((r) => r + 1);
+            setRefresh((r) => r + 1); // reload the day, now freestyle without this exercise
           }}
         />
       )}
