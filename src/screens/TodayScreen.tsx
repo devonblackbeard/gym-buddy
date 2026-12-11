@@ -137,7 +137,6 @@ export function TodayScreen({ date, onDateChange, unit, onOpenExercise, onGoToRo
             <span className="plan-bar-icon"><Layers width={20} height={20} /></span>
             <span className="plan-bar-text">
               <span className="plan-bar-label">{plan ? plan.routineName : "Freestyle"}</span>
-              <span className="plan-bar-name">{plan ? plan.name : "No routine"}</span>
             </span>
             {plannedSets > 0 && (
               <span className="plan-bar-progress">

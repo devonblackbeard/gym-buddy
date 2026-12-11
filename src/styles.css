@@ -241,6 +241,11 @@ p {
   -webkit-overflow-scrolling: touch;
   padding: 4px var(--gutter) calc(var(--tabbar-h) + var(--safe-bottom) + 96px);
 }
+/* Tab screens end at the dock: leave room for the floating + button (56px, 16px up) and a gap */
+.view .screen {
+  padding-bottom: 96px;
+  scrollbar-gutter: stable; /* keep the scroll bar's space even when a screen doesn't scroll, so the + button lines up either way */
+}
 
 .summary {
   color: var(--text-2);
@@ -404,8 +409,8 @@ p {
 
 .fab {
   position: absolute;
-  right: var(--gutter);
-  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 16px);
+  right: calc(var(--gutter) + var(--scrollbar-w, 0px)); /* the cards' right edge, inside the scroll bar */
+  bottom: 16px; /* the view ends at the dock, so this is 16px above it */
   z-index: 5;
   min-height: 56px;
   padding: 0 22px 0 18px;
@@ -428,10 +433,9 @@ p {
 /* ---------- tab bar ---------- */
 
 .tabbar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  /* A normal bar under the view (not floating over it), so screens and their scroll bars end at its top edge */
+  flex: none;
+  position: relative;
   z-index: 10;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -1623,7 +1627,7 @@ p {
 .screen.cal-screen {
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 12px);
+  padding-bottom: 12px;
 }
 .cal {
   flex: 0 1 auto;
