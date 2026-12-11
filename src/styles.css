@@ -884,7 +884,7 @@ p {
 }
 /*
  * The clear button sits ~30px right of the centred number. Its font matches the
- * input, so `ch` is one digit wide and --chars (the number's length) gives the
+ * input, so `ch` is one digit wide and --chars (the number's length, at least 3) gives the
  * number's width. Vertically it is centred on the number, like the − / + buttons.
  */
 .stepper-clear {

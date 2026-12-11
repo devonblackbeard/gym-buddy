@@ -61,9 +61,11 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
                 e.target.select();
               }}
               onChange={(e) => {
+                const n = parse(e.target.value);
+                // Ignore a keystroke that would go past the max (it couldn't be saved): the field keeps its value.
+                if (Number.isFinite(n) && n > max) return;
                 setText(e.target.value);
                 if (optional && e.target.value.trim() === "") return onChange(null);
-                const n = parse(e.target.value);
                 if (Number.isFinite(n)) onChange(clamp(n));
               }}
               onBlur={() => setFocused(false)}
@@ -73,8 +75,9 @@ export function Stepper({ label, value, onChange, step, max, integer, optional, 
               <button
                 type="button"
                 className="stepper-clear"
-                // Its CSS places it just past the right edge of the typed number.
-                style={{ "--chars": text.length } as CSSProperties}
+                // Its CSS places it ~30px past the number, measured as at least 3 digits wide (e.g. "999"),
+                // so it stays in the same spot for typical weights and reps.
+                style={{ "--chars": Math.max(text.length, 3) } as CSSProperties}
                 // Keep focus where it is on press, then put the cursor in the empty field so a new number
                 // can be typed straight away. Focusing inside the tap is what lets phones open the keyboard.
                 onMouseDown={(e) => e.preventDefault()}
