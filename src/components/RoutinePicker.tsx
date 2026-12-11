@@ -1,5 +1,5 @@
 import type { Routine } from "../../shared/types";
-import { Check, ChevronRight, Shuffle } from "./Icons";
+import { Check, ChevronRight } from "./Icons";
 
 interface Props {
   routines: Routine[];
@@ -42,7 +42,6 @@ export function RoutinePicker({ routines, currentId, onPick, disabled, freestyle
       <ul className="list list-card freestyle">
         <li>
           <button className="list-row" onClick={() => onPick(null)} disabled={disabled}>
-            <span className="row-icon accent"><Shuffle /></span>
             <span className="row-main">
               <span className="row-title">{freestyleLabel}</span>
               <span className="row-sub">No routine, add exercises as you go</span>
