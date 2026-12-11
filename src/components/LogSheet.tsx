@@ -235,7 +235,7 @@ function SetForm({
           </button>
         )}
         <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy || reps === null}>
-          {busy ? "Saving…" : editing ? "Save changes" : "Log set"}
+          {busy ? "Saving…" : editing ? "Save" : "Log set"}
         </button>
       </div>
     </div>
